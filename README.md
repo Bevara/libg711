@@ -30,13 +30,13 @@ Verified: mu-law and A-law match ffmpeg's independent decoders with **0 differin
 samples out of 80000**; the three ADPCM rates match the same Sun code built
 natively with **0 differing samples out of 79920**.
 
-**`g711dec` and `rfg711` do not resolve in a graph.** They were written for the
-other route into G.711 - a WAV file with format tag 6 or 7, demuxed by `rfpcm`
-and decoded by `g711dec` as a chain link. That route is blocked upstream:
-`rfpcm` does not connect to a `.wav` pid at all, not even a linear-PCM one, and
-its own test is commented out in the player repository. The two filters are kept
-because the decoding in them is correct and the blockage is not theirs, but
-`audec` is the one to use.
+**G.711 in a WAV file** (format tag 6 or 7) needs `rfpcm` as well,
+`with="rfpcm_1;libg711_1"`: `rfpcm` reads the file and `g711dec` decodes its
+samples, 0 differing samples out of 46986 against ffmpeg for both laws. For a wav
+output, the audio tag hands the source over under the name `.wave`: with the same
+extension on both sides, GPAC links the file to the output and asks no decoder.
+`rfg711`, a WAV reader of this module's own, is not used: without `rfpcm` the
+session does not resolve.
 
 ## Requirements
 
